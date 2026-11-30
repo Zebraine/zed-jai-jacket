@@ -3,12 +3,18 @@ name = "Jai"
 version = "0.1.4"
 schema_version = 1
 authors = ["Aman Tuladhar", "Chip Collier"]
-description = "Jai language support. For LSP support see repository docs."
-repository = "https://github.com/seg4lt/zed-jai"
+description = "Jai language support with Jails and Jacket's jailsp."
+repository = "https://github.com/Zebraine/zed-jai-jacket"
 
 [language_servers.jails]
 name = "jails"
 language = "Jai"
+
+[language_servers.jailsp]
+name = "Jacket (jailsp)"
+languages = ["Jai"]
+opt_in_languages = ["Jai"]
+language_ids = { Jai = "jai" }
 
 [grammars.jai]
 repository = "https://github.com/constantitus/tree-sitter-jai"

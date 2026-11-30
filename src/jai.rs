@@ -1,45 +1,36 @@
-use std::fs;
+use std::collections::HashMap;
+use std::path::Path;
 use zed::{LanguageServerId, Worktree};
 use zed_extension_api::{self as zed, Result, serde_json, settings::LspSettings};
 
 struct JaiExtension {
-    cached_binary_path: Option<String>,
+    cached_binary_paths: HashMap<(u64, String), String>,
 }
 
 impl JaiExtension {
-    fn language_server_binary_path(
-        &mut self,
-        language_server_id: &LanguageServerId,
-        worktree: &Worktree,
-    ) -> Result<String> {
-        let language_server = language_server_id.as_ref();
-        if let Some(path) = LspSettings::for_worktree(language_server, worktree)
-            .ok()
-            .and_then(|settings| settings.binary)
-            .and_then(|binary| binary.path)
-        {
+    fn language_server_binary_path(&mut self, server: &str, worktree: &Worktree) -> Result<String> {
+        let key = (worktree.id(), server.to_owned());
+        if let Some(path) = worktree.which(server) {
+            self.cached_binary_paths.insert(key, path.clone());
             return Ok(path);
         }
 
-        if let Some(path) = worktree.which(language_server) {
-            self.cached_binary_path = Some(path.clone());
-            return Ok(path);
-        }
-
-        if let Some(path) = &self.cached_binary_path {
-            if fs::metadata(path).map_or(false, |stat| stat.is_file()) {
-                return Ok(path.to_string());
-            }
-        }
-
-        Err("Unable to locate jails binary".to_string())
+        self.cached_binary_paths
+            .get(&key)
+            .filter(|path| Path::new(path).is_file())
+            .cloned()
+            .ok_or_else(|| {
+                format!(
+                    "Could not find {server} on PATH. Set lsp.{server}.binary.path in Zed settings."
+                )
+            })
     }
 }
 
 impl zed::Extension for JaiExtension {
     fn new() -> Self {
         Self {
-            cached_binary_path: None,
+            cached_binary_paths: HashMap::new(),
         }
     }
 
@@ -48,11 +39,21 @@ impl zed::Extension for JaiExtension {
         language_server_id: &LanguageServerId,
         worktree: &Worktree,
     ) -> Result<zed::Command> {
-        let jails_binary_path = self.language_server_binary_path(language_server_id, worktree)?;
+        let server = language_server_id.as_ref();
+        let binary = LspSettings::for_worktree(server, worktree)
+            .ok()
+            .and_then(|settings| settings.binary);
+        let (path, arguments) = binary
+            .map(|binary| (binary.path, binary.arguments))
+            .unwrap_or_default();
+        let command = match path {
+            Some(path) => path,
+            None => self.language_server_binary_path(server, worktree)?,
+        };
         Ok(zed::Command {
-            command: jails_binary_path,
-            // args: vec!["-verbose".to_string()],
-            args: Default::default(),
+            command,
+            // Both servers use stdio when launched without arguments.
+            args: arguments.unwrap_or_default(),
             env: Default::default(),
         })
     }
