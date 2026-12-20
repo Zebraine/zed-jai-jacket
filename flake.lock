@@ -1,0 +1,66 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "rust-overlay": "rust-overlay",
+        "tree-sitter-jai": "tree-sitter-jai"
+      }
+    },
+    "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794646145,
+        "narHash": "sha256-rpqDyUM/d5fACYB8W+wKxxO57ICWjjalzb2X25oFFkY=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "5b87ee0513c29127a01ad06e9cb362ea5ce91e78",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "tree-sitter-jai": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1765373125,
+        "narHash": "sha256-5HM1AUYpQaXFbHxG577fTRLHeR1Szn87WL9gJsAo3DY=",
+        "owner": "constantitus",
+        "repo": "tree-sitter-jai",
+        "rev": "082bcdb9e33c2c466e2979cabd4b9c0d79e59ea6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "constantitus",
+        "repo": "tree-sitter-jai",
+        "rev": "082bcdb9e33c2c466e2979cabd4b9c0d79e59ea6",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

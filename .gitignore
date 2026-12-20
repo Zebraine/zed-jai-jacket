@@ -1,6 +1,8 @@
 /target
 *.wasm
 *.lock
+!Cargo.lock
+!flake.lock
 /target
 /grammars
 *.DS_Store
